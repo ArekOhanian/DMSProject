@@ -45,10 +45,10 @@ public class ReportPane extends BorderPane{
         "ORDER BY EVENTS DESC, d.DID " +
         "LIMIT 10",
 
-        "SELECT c.CID, c.NAME, COUNT(h.HID) AS HUBS, COALESCE(SUM(p.COST), 0) AS MONTHLY_COST " +
+        "SELECT c.CID, c.NAME, COUNT(h.HID) AS HUBS, SUM(p.COST) AS MONTHLY_COST " +
         "FROM CUSTOMER c " +
-        "LEFT JOIN HUB h ON h.CID = c.CID " +
-        "LEFT JOIN PLAN p ON p.PID = h.PID " +
+        "JOIN HUB h ON h.CID = c.CID " +
+        "JOIN PLAN p ON p.PID = h.PID " +
         "GROUP BY c.CID, c.NAME " +
         "ORDER BY MONTHLY_COST DESC",
 
