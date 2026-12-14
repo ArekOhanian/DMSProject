@@ -1,12 +1,13 @@
 package edu.SmartHomeHub;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 public class Db{
-    private static final String URL = "jdbc:mysql://localhost:3308/dbmsproject?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
-    private static final String USER = "root";
-    private static final String Password = "Gaming";
+    private static final 
 
     public static Connection get() throws SQLException{
         return DriverManager.getConnection(URL, USER, Password);
