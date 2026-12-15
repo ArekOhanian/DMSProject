@@ -15,7 +15,6 @@ public class DevicePane extends BorderPane{
     //this is for the devices
     private final TextField name = new TextField();
     private final TextField hub = new TextField();
-    private final ComboBox<String> status = new ComboBox<>();
     private final ComboBox<String> category = new ComboBox<>();
 
     //this is for the events
@@ -33,8 +32,6 @@ public class DevicePane extends BorderPane{
         category.setPromptText("Category");
         category.getItems().addAll("CAMERA", "SMART_LOCK", "THERMOSTAT");
         hub.setPromptText("Hub ID");
-        status.getItems().addAll("ONLINE", "OFFLINE");
-        status.setValue("OFFLINE");
 
         eventTime.setPromptText("yyyy-MM-dd HH:mn:ss (blank = now)");
         eventTime.setPrefWidth(250);
@@ -51,7 +48,7 @@ public class DevicePane extends BorderPane{
         Button updateEvent = new Button("Update Event");
         Button removeEvent = new Button("Remove Event");
 
-        FlowPane form = new FlowPane(8, 8, name, category, hub, status, add, update, remove);
+        FlowPane form = new FlowPane(8, 8, name, category, hub, add, update, remove);
         FlowPane views = new FlowPane(8, 8, showAll, events, allEvents);
         FlowPane evForm = new FlowPane(8, 8, new Label("Event:"), eventTime, eventDesc, addEvent, updateEvent, removeEvent);
         form.setPadding(new Insets(10, 10, 4, 10));
@@ -82,14 +79,13 @@ public class DevicePane extends BorderPane{
             if(view.equals("devices") && row.size() >= 6){
                 selectedDid = Integer.parseInt(row.get(0));
                 name.setText(nz(row.get(1)));
-                status.setValue(row.get(2));
-                category.setValue(row.get(3));
-                hub.setText(nz(row.get(4)));
+                category.setValue(row.get(2));
+                hub.setText(nz(row.get(3)));
             } else if (view.equals("events") && row.size() >= 5){
                 selectedEid = Integer.parseInt(row.get(0));
                 selectedDid = Integer.parseInt(row.get(1));
-                eventTime.setText(nz(row.get(3)).replaceAll("\\.0+$", ""));
-                eventDesc.setText(nz(row.get(4)));
+                eventTime.setText(nz(row.get(2)).replaceAll("\\.0+$", ""));
+                eventDesc.setText(nz(row.get(3)));
             }
         });
 
@@ -105,7 +101,7 @@ public class DevicePane extends BorderPane{
         selectedDid = null;
         selectedEid = null;
         String sql ="SELECT d.DID, d.DEVNAME, d.STATUS, d.CATEGORY, h.HID, h.LOCATION " +
-                    "FROM DEVICE d JOIN HUB h ON d.HID = h.HID ORDER BY d.DID";
+                    "FROM DEVICE d LEFT JOIN HUB h ON d.HID = h.HID ORDER BY d.DID";
         try(Statement st = conn.createStatement(); ResultSet rs = st.executeQuery(sql)){
             Util.fill(table, rs);
         } catch (SQLException ex) {
@@ -199,7 +195,7 @@ public class DevicePane extends BorderPane{
             return;
         }
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Delete event" + selectedEid + " of device " + selectedDid + "?");
+                "Delete event " + selectedEid + " of device " + selectedDid + "?");
         if(confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
         try(PreparedStatement ps = conn.prepareStatement(
             "DELETE FROM EVENT WHERE EID=? AND DID=?")){
@@ -235,10 +231,9 @@ public class DevicePane extends BorderPane{
             try(PreparedStatement ps = conn.prepareStatement(
                 "INSERT INTO DEVICE (DID, STATUS, CATEGORY, DEVNAME, HID) VALUES (?,?,?,?,?)")) {
                 ps.setInt(1, id);
-                ps.setString(2, status.getValue());
-                ps.setString(3, category.getValue());
-                ps.setString(4, name.getText().trim());
-                ps.setInt(5, Integer.parseInt(hub.getText().trim()));
+                ps.setString(2, category.getValue());
+                ps.setString(3, name.getText().trim());
+                ps.setInt(4, Integer.parseInt(hub.getText().trim()));
                 ps.executeUpdate();
             }
 
@@ -296,9 +291,8 @@ public class DevicePane extends BorderPane{
         String sql = "UPDATE DEVICE SET DEVNAME=?, STATUS=?, HID=? WHERE DID=?";
         try(PreparedStatement ps = conn.prepareStatement(sql)){
             ps.setString(1, name.getText().trim());
-            ps.setString(2, status.getValue());
-            ps.setInt(3, Integer.parseInt(hub.getText().trim()));
-            ps.setInt(4, Integer.parseInt(row.get(0)));
+            ps.setInt(2, Integer.parseInt(hub.getText().trim()));
+            ps.setInt(3, Integer.parseInt(row.get(0)));
             ps.executeUpdate();
             loadDevices();
         } catch (SQLException | NumberFormatException ex){
