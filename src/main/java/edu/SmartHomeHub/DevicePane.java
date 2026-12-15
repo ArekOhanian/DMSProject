@@ -79,8 +79,8 @@ public class DevicePane extends BorderPane{
             if(view.equals("devices") && row.size() >= 6){
                 selectedDid = Integer.parseInt(row.get(0));
                 name.setText(nz(row.get(1)));
-                category.setValue(row.get(2));
-                hub.setText(nz(row.get(3)));
+                category.setValue(row.get(3));
+                hub.setText(nz(row.get(4)));
             } else if (view.equals("events") && row.size() >= 5){
                 selectedEid = Integer.parseInt(row.get(0));
                 selectedDid = Integer.parseInt(row.get(1));
@@ -229,7 +229,7 @@ public class DevicePane extends BorderPane{
             int id = Util.nextId(conn, "DEVICE", "DID");
 
             try(PreparedStatement ps = conn.prepareStatement(
-                "INSERT INTO DEVICE (DID, STATUS, CATEGORY, DEVNAME, HID) VALUES (?,?,?,?,?)")) {
+                "INSERT INTO DEVICE (DID, CATEGORY, DEVNAME, HID) VALUES (?,?,?,?)")) {
                 ps.setInt(1, id);
                 ps.setString(2, category.getValue());
                 ps.setString(3, name.getText().trim());
@@ -288,7 +288,7 @@ public class DevicePane extends BorderPane{
             return;
         }
 
-        String sql = "UPDATE DEVICE SET DEVNAME=?, STATUS=?, HID=? WHERE DID=?";
+        String sql = "UPDATE DEVICE SET DEVNAME=?, HID=? WHERE DID=?";
         try(PreparedStatement ps = conn.prepareStatement(sql)){
             ps.setString(1, name.getText().trim());
             ps.setInt(2, Integer.parseInt(hub.getText().trim()));
